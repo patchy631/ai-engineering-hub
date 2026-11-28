@@ -167,10 +167,8 @@ Complex systems, fine-tuning, production deployments, and cutting-edge implement
 #### Fine-tuning & Model Development
 - [**DeepSeek Fine-tuning**](./DeepSeek-finetuning) - Fine-tune DeepSeek with Unsloth and Ollama
 - [**Build Reasoning Model**](./Build-reasoning-model) - Build DeepSeek-R1-like reasoning models
-- [**Attention Is All You Need Implementation**](./attention-is-all-you-need-impl) - Transformer architecture from scratch
 
 #### Advanced Agent Systems
-- [**NVIDIA Demo**](./nvidia-demo) - Documentation writer with CrewAI Flows and NVIDIA NIM
 - [**Documentation Writer Flow**](./documentation-writer-flow) - Agentic documentation workflow
 - [**Multi-Agent Deep Researcher**](./Multi-Agent-deep-researcher-mcp-windows-linux) - MCP-powered deep researcher
 - [**Multiplatform Deep Researcher**](./multiplatform_deep_researcher) - Multi-platform research with BrightData
