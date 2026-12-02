@@ -22,18 +22,29 @@ Watch the demo video:
    # pull llama 3.3:70B
    ollama pull llama3.3 
    ```
-**Setup Qdrant VectorDB**
-   ```bash
-   docker run -p 6333:6333 -p 6334:6334 \
-   -v $(pwd)/qdrant_storage:/qdrant/storage:z \
-   qdrant/qdrant
-   ```
 
-**Install Dependencies**:
-   Ensure you have Python 3.11 or later installed.
-   ```bash
-   pip install streamlit ollama llama-index-vector-stores-qdrant
-   ```
+### Run the Streamlit app
+
+From the `document-chat-rag` directory with Python 3.11 or later, install the app dependencies and start Streamlit:
+
+```bash
+python -m pip install streamlit llama-index-core llama-index-llms-ollama \
+  llama-index-embeddings-huggingface llama-index-readers-file
+streamlit run app.py
+```
+
+Upload a PDF and wait for **Ready to Chat!** before asking a question.
+
+### Run the notebooks with Qdrant
+
+The notebook examples also use Qdrant. Install its LlamaIndex integration and start the database:
+
+```bash
+python -m pip install llama-index-vector-stores-qdrant
+docker run -p 6333:6333 -p 6334:6334 \
+  -v "$(pwd)/qdrant_storage:/qdrant/storage:z" \
+  qdrant/qdrant
+```
 
 ---
 

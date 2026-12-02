@@ -1,29 +1,21 @@
 # Adapted from https://docs.streamlit.io/knowledge-base/tutorials/build-conversational-apps#build-a-simple-chatbot-gui-with-streaming
-import os
-
 import base64
 import gc
-import random
+import os
 import tempfile
-import time
 import uuid
 
-from IPython.display import Markdown, display
-
-from llama_index.core import Settings
-from llama_index.llms.ollama import Ollama
-from llama_index.core import PromptTemplate
-from llama_index.embeddings.huggingface import HuggingFaceEmbedding
-from llama_index.core import VectorStoreIndex, ServiceContext, SimpleDirectoryReader
-
 import streamlit as st
+from llama_index.core import PromptTemplate, Settings, SimpleDirectoryReader, VectorStoreIndex
+from llama_index.embeddings.huggingface import HuggingFaceEmbedding
+from llama_index.llms.ollama import Ollama
 
 if "id" not in st.session_state:
     st.session_state.id = uuid.uuid4()
     st.session_state.file_cache = {}
 
 session_id = st.session_state.id
-client = None
+query_engine = None
 
 
 
@@ -141,8 +133,11 @@ for message in st.session_state.messages:
         st.markdown(message["content"])
 
 
-# Accept user input
-if prompt := st.chat_input("What's up?"):
+if query_engine is None:
+    st.info("Upload a PDF to start chatting.")
+
+prompt = st.chat_input("What's up?", disabled=query_engine is None)
+if prompt and query_engine is not None:
     # Add user message to chat history
     st.session_state.messages.append({"role": "user", "content": prompt})
     # Display user message in chat message container
