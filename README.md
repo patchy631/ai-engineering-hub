@@ -31,7 +31,7 @@ Whether you're a beginner, practitioner, or researcher, this repo provides resou
 - [Getting Started](#-getting-started)
 - [Newsletter](#-stay-updated-with-our-newsletter)
 - [Projects by Difficulty](#-projects-by-difficulty)
-  - [Beginner Projects (22)](#-beginner-projects)
+  - [Beginner Projects (23)](#-beginner-projects)
   - [Intermediate Projects (48)](#-intermediate-projects)
   - [Advanced Projects (23)](#-advanced-projects)
 - [Contributing](#-contribute-to-the-ai-engineering-hub)
@@ -80,6 +80,7 @@ Perfect for getting started with AI engineering. These projects focus on single 
 - [**Streaming AI Chatbot**](./streaming-ai-chatbot) - Real-time AI streaming with Motia framework
 
 #### Basic RAG
+- [**Verify a Source Quotation**](./verify-source-quotes) - Check a direct quote against its cited page before indexing
 - [**Simple RAG Workflow**](./simple-rag-workflow) - Basic RAG with LlamaIndex and Ollama
 - [**Document Chat RAG**](./document-chat-rag) - Chat with documents using Llama 3.3
 - [**Fastest RAG Stack**](./fastest-rag-stack) - Fast RAG with SambaNova, LlamaIndex, and Qdrant
