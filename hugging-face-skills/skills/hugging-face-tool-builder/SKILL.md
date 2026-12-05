@@ -14,7 +14,7 @@ Make sure to follow these rules:
  - Non-destructive scripts should be tested before handing over to the User
  - Shell scripts are preferred, but use Python or TSX if complexity or user need requires it.
  - IMPORTANT: Use the `HF_TOKEN` environment variable as an Authorization header. For example: `curl -H "Authorization: Bearer ${HF_TOKEN}" https://huggingface.co/api/`. This provides higher rate limits and appropriate authorization for data access.
- - Investigate the shape of the API results before commiting to a final design; make use of piping and chaining where composability would be an advantage - prefer simple solutions where possible.
+ - Investigate the shape of the API results before committing to a final design; make use of piping and chaining where composability would be an advantage - prefer simple solutions where possible.
  - Share usage examples once complete.
 
 Be sure to confirm User preferences where there are questions or clarifications needed.
