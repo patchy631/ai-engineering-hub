@@ -27,7 +27,7 @@ Select the above Python virtual environment as the kernel in the notebook.
 
 **Run the notebook**:
 
-Open and run `walkthrough.ipynb` end-to-end. The notebook covers:
+Open and run `upgrade-brief-agent.ipynb` end-to-end. The notebook covers:
 
 1. Searching for the migration guide, changelog and release notes
 2. Reading the pages as Markdown and saving each with its source, vendor and cost
