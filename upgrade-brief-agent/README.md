@@ -46,7 +46,6 @@ Each run writes its pages, brief, run report and spend log to `runs/notebook/`.
 
 1. **Run it** with your own keys, or point it at your own upgrade by changing `SEARCHES`, `RESEARCH_QUERY` and `KNOWN_CHANGES` in the notebook.
 2. **Star [WebRouter](https://github.com/Nimbleway/webrouter)** on GitHub if it's useful.
-3. **Share what you built**, or where you got stuck, in the [WebRouter Discord]().
 
 ---
 
