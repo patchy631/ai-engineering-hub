@@ -1,0 +1,16 @@
+[project]
+name = "upgrade-brief-agent"
+version = "0.1.0"
+description = "An upgrade-brief agent on WebRouter: Tiptap v2 -> v3 with search, extract and research"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai==3.60.0",
+    "python-dotenv>=1.2.4",
+    "webrouter[all]==0.17.0",
+]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+]
