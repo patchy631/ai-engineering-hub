@@ -200,12 +200,12 @@ class MiniMaxRoutesTest(unittest.TestCase):
     def test_comparison_choices_and_legacy_transport(self):
         module = load_module("comparison_models", COMPARISON / "model_service.py")
         names = module.get_all_model_names()
-        self.assertEqual([name for name in names if name.startswith("MiniMax")], ["MiniMax M3.1 Flash", "MiniMax M3"])
+        self.assertEqual([name for name in names if name.startswith("MiniMax")], ["MiniMax M3.1 Flash", "MiniMax M3", "MiniMax M4"])
         self.assertNotIn("Minimax M2", names)
         self.assertIn("Minimax M2", module.get_all_model_names("Minimax M2"))
         self.assertEqual(module.get_all_model_names("Minimax M2", "Minimax M2").count("Minimax M2"), 1)
         self.assertFalse(module.validate_model_name("unknown"))
-        for name, model in (("MiniMax M3.1 Flash", FLASH), ("MiniMax M3", "minimax/minimax-m3"), ("Minimax M2", "minimax/minimax-m2")):
+        for name, model in (("MiniMax M3.1 Flash", FLASH), ("MiniMax M3", "minimax/minimax-m3"), ("MiniMax M4", "minimax/minimax-m4"), ("Minimax M2", "minimax/minimax-m2")):
             with self.subTest(model=model):
                 captured = []
 

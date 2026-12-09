@@ -9,6 +9,7 @@ AVAILABLE_MODELS = {
     "Claude Sonnet 4.5": "openrouter/anthropic/claude-sonnet-4.5",
     "MiniMax M3.1 Flash": "openrouter/minimax/minimax-m3.1-flash:free",
     "MiniMax M3": "openrouter/minimax/minimax-m3",
+    "MiniMax M4": "openrouter/minimax/minimax-m4",
     "Kimi K2": "openrouter/moonshotai/kimi-k2-0905",
     "Gemini 3.0 Pro": "openrouter/google/gemini-3-pro-preview",
 }
