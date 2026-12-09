@@ -141,6 +141,7 @@ Multi-component systems, agentic workflows, and advanced features for experience
 - [**EyeLevel MCP RAG**](./eyelevel-mcp-rag) - MCP for RAG over complex docs
 - [**LlamaIndex MCP**](./llamaindex-mcp) - Local MCP client with LlamaIndex
 - [**MCP Agentic RAG**](./mcp-agentic-rag) - MCP-powered Agentic RAG for Cursor
+- [**Agent with Floo MCP**](./agent-with-floo-mcp) - Deploy and manage a web app in production through Floo's remote MCP server
 - [**MCP Agentic RAG Firecrawl**](./mcp-agentic-rag-firecrawl) - Agentic RAG with Firecrawl
 - [**MCP Video RAG**](./mcp-video-rag) - Video RAG using Ragie via MCP
 - [**MCP Voice Agent**](./mcp-voice-agent) - Voice agent with Firecrawl and Supabase
