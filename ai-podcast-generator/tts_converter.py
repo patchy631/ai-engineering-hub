@@ -66,7 +66,7 @@ class TTSConverter:
         }
         
         payload = {
-            "model": "speech-2.6-hd",
+            "model": "speech-2.8-hd",
             "text": text,
             "voice_setting": {
                 "voice_id": voice,
@@ -115,7 +115,8 @@ class TTSConverter:
         
         for _ in range(max_attempts):
             response = requests.get(
-                f"{self.query_url}?task_id={task_id}",
+                self.query_url,
+                params={"task_id": task_id},
                 headers=headers,
                 timeout=15
             )
