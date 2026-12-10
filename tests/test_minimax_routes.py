@@ -11,10 +11,11 @@ import io
 import json
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 import sys
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import httpx
 import requests
@@ -22,7 +23,7 @@ import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 COMPARISON = ROOT / "minimaxm2-vs-sonnet4-5-vs-kimik2-vs-gemini3"
-FLASH = "minimax/minimax-m3.1-flash:free"
+FLASH = "minimax/minimax-m3.1-flash"
 MODELS = (FLASH, "minimax/minimax-m3", "minimax/minimax-m2", "custom/model")
 ENV = {
     "OPENROUTER_API_KEY": "test-key",
@@ -167,6 +168,26 @@ class MiniMaxRoutesTest(unittest.TestCase):
                     self.assertEqual(module.ScriptGenerator().generate("article content"), "podcast script")
                 self.assertEqual(len(captured), 1)
 
+    def test_podcast_polls_with_get_and_query_parameter(self):
+        module = load_module("podcast_tts", ROOT / "ai-podcast-generator" / "tts_converter.py")
+        with patch.dict(os.environ, {"MINIMAX_API_KEY": "test-key"}):
+            converter = module.TTSConverter()
+
+        def send(session, request, **kwargs):
+            url = urlsplit(request.url)
+            self.assertEqual(request.method, "GET")
+            self.assertEqual(url.path, "/v1/query/t2a_async_query_v2")
+            self.assertEqual(parse_qs(url.query), {"task_id": ["12345"]})
+            self.assertIsNone(request.body)
+            self.assertEqual(request.headers["Authorization"], "Bearer test-key")
+            response = requests.Response()
+            response.status_code = 200
+            response._content = b'{"status": "Success", "file_id": "67890"}'
+            return response
+
+        with patch.object(requests.Session, "send", send):
+            self.assertEqual(converter._poll_task("12345", max_attempts=1), "67890")
+
     def test_notebook_uses_real_sdk_with_default_and_explicit_models(self):
         from openai import OpenAI
         notebook = json.loads((ROOT / "ai-avatar-demo/zep_demo.ipynb").read_text())
@@ -231,6 +252,8 @@ class MiniMaxRoutesTest(unittest.TestCase):
         start = next(index for index, node in enumerate(tree.body) if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "all_models" for target in node.targets))
         end = next(index for index, node in enumerate(tree.body) if isinstance(node, ast.With) and any(isinstance(item.context_expr, ast.Attribute) and item.context_expr.attr == "sidebar" for item in node.items))
         selection = compile(ast.Module(body=tree.body[start:end], type_ignores=[]), "app.py", "exec")
+        chat_node = next(node for node in tree.body if isinstance(node, ast.If) and isinstance(node.test, ast.NamedExpr))
+        chat = compile(ast.Module(body=[chat_node], type_ignores=[]), "app.py", "exec")
         for saved in (None, "Minimax M2"):
             with self.subTest(saved=saved):
                 state = SimpleNamespace(
@@ -244,9 +267,17 @@ class MiniMaxRoutesTest(unittest.TestCase):
                     options_seen.append(options)
                     return options[index]
 
-                st = SimpleNamespace(session_state=state, selectbox=selectbox)
-                exec(selection, {"st": st, "get_all_model_names": module.get_all_model_names,
-                                 "col1": contextlib.nullcontext(), "col2": contextlib.nullcontext()})
+                state.context = {"content": "offline"}
+                st = SimpleNamespace(session_state=state, selectbox=selectbox,
+                                     chat_input=lambda _: "compare", error=Mock())
+                handle_chat = AsyncMock()
+                ui = {"st": st, "get_all_model_names": module.get_all_model_names,
+                      "col1": contextlib.nullcontext(), "col2": contextlib.nullcontext(),
+                      "asyncio": asyncio, "handle_chat_input": handle_chat}
+                exec(selection, ui)
+                exec(chat, ui)
+                st.error.assert_not_called()
+                handle_chat.assert_awaited_once_with("compare")
                 self.assertEqual(state.selected_models["model2"], saved or "MiniMax M3.1 Flash")
                 self.assertEqual(state.last_generated_code["model2"], "saved code")
                 self.assertEqual(state.evaluation_results["model2"], "saved result")

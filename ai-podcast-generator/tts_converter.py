@@ -114,9 +114,9 @@ class TTSConverter:
         }
         
         for _ in range(max_attempts):
-            response = requests.post(
+            response = requests.get(
                 self.query_url,
-                json={"task_id": task_id},
+                params={"task_id": task_id},
                 headers=headers,
                 timeout=15
             )

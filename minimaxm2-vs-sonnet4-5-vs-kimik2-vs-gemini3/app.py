@@ -302,7 +302,6 @@ if prompt := st.chat_input("What code would you like to generate?"):
     else:
         try:
             # Validate that selected models are still available
-            all_models = get_all_model_names()
             if (
                 st.session_state.selected_models["model1"] not in all_models
                 or st.session_state.selected_models["model2"] not in all_models

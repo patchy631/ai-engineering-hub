@@ -30,7 +30,7 @@ Create a `.env` file in the project root, similar to `.env.example`, and add you
 
 [Get your Zep API keys here](https://www.getzep.com/)
 
-The service and notebook default to `minimax/minimax-m3.1-flash:free` on OpenRouter. Set `OPENROUTER_MODEL=minimax/minimax-m3` in `.env` to use MiniMax M3 instead. Explicit custom or legacy model IDs are passed through unchanged.
+The service and notebook default to `minimax/minimax-m3.1-flash` on OpenRouter at its published token rates. Set `OPENROUTER_MODEL=minimax/minimax-m3` in `.env` to use MiniMax M3 instead. Explicit custom or legacy model IDs are passed through unchanged.
 
 ### Ingest Data
 

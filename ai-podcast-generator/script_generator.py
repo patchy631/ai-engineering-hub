@@ -9,7 +9,7 @@ class ScriptGenerator:
     def __init__(self):
         self.api_key = os.getenv('OPENROUTER_API_KEY')
         self.api_url = "https://openrouter.ai/api/v1/chat/completions"
-        self.model = os.getenv('OPENROUTER_MODEL', 'minimax/minimax-m3.1-flash:free')
+        self.model = os.getenv('OPENROUTER_MODEL', 'minimax/minimax-m3.1-flash')
     
     def generate(self, content: str) -> str:
         """Generate podcast script from content using the configured MiniMax model."""

@@ -12,7 +12,7 @@ This application compares the code generation capabilities of different frontier
 
 ## Current MiniMax Choices
 
-New comparisons offer **MiniMax M3.1 Flash** (`minimax/minimax-m3.1-flash:free`) first, followed by **MiniMax M3** (`minimax/minimax-m3`) and **MiniMax M4** (`minimax/minimax-m4`). Existing selections and explicit requests for `Minimax M2` retain their original model mapping. The original benchmark description and screenshots below are kept as historical examples.
+New comparisons offer **MiniMax M3.1 Flash** (`minimax/minimax-m3.1-flash`, billed at OpenRouter’s published rates) first, followed by **MiniMax M3** (`minimax/minimax-m3`) and **MiniMax M4** (`minimax/minimax-m4`). Existing selections and explicit requests for `Minimax M2` retain their original model mapping. The original benchmark description and screenshots below are kept as historical examples.
 
 ## Supported Models (Original Benchmark)
 

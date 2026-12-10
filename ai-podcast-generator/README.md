@@ -71,7 +71,7 @@ AI Podcast Generator is an intelligent tool that converts written content into n
 
    You can enter these keys directly in the app's sidebar when you run it.
 
-   Script generation defaults to `minimax/minimax-m3.1-flash:free` on OpenRouter. Set `OPENROUTER_MODEL=minimax/minimax-m3` in `.env` to use MiniMax M3 instead. Explicit custom or legacy model IDs are passed through unchanged.
+   Script generation defaults to `minimax/minimax-m3.1-flash` on OpenRouter at its published token rates. Set `OPENROUTER_MODEL=minimax/minimax-m3` in `.env` to use MiniMax M3 instead. Explicit custom or legacy model IDs are passed through unchanged.
 
 ## Usage
 
