@@ -69,23 +69,29 @@ def parse_args():
     return parser.parse_args()
 
 def extract_model_size(model_name):
-    """Extract model size in billions of parameters, or warn and default to 1.0."""
+    """Extract model size in billions of parameters, or return None if unrecognized."""
     match = MODEL_SIZE_RE.search(model_name)
     if match:
         return float(match.group(1))
 
     print(
         f"⚠️  Warning: could not determine model size from '{model_name}'; "
-        "defaulting to 1.0B parameters. Verify the estimate before approving GPU spend.",
+        "automated cost and duration estimate unavailable.",
         file=sys.stderr,
     )
-    return 1.0  # Default to 1B if can't determine
+    return None
 
 def main():
     args = parse_args()
     
     # Extract model parameters
     model_params = extract_model_size(args.model)
+    if model_params is None:
+        print(f"📊 Model: {args.model} (unknown size)")
+        print("Automated cost and duration estimate is unavailable for this model.")
+        print("Verify model size and current Hugging Face Jobs pricing before approving GPU spend.")
+        return
+
     print(f"📊 Model: {args.model} (~{model_params}B parameters)")
     
     # Estimate dataset size (would need to load to get real size)
