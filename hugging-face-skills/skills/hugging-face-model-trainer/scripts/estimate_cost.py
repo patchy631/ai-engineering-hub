@@ -31,6 +31,11 @@ HARDWARE_COSTS = {
 # Match standalone size tokens such as "0.5B", "7b", or "13b" without
 # matching substrings like "3B" inside "13B" or "7B" inside "8x7B".
 MODEL_SIZE_RE = re.compile(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)[bB](?![A-Za-z0-9])")
+# Match MoE markers such as active-parameter tokens ("A3B", "A22B") or expert
+# counts ("16E", "128E") as well as multiplier notation ("8x7B").
+MOE_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:\d+x\d+(?:\.\d+)?[bB]|[aA]\d+(?:\.\d+)?[bB]|\d+[eE])(?![A-Za-z0-9])"
+)
 
 def estimate_training_time(model_params, dataset_size, epochs, hardware):
     """Estimate training time in hours."""
@@ -70,9 +75,12 @@ def parse_args():
 
 def extract_model_size(model_name):
     """Extract model size in billions of parameters, or return None if unrecognized."""
-    match = MODEL_SIZE_RE.search(model_name)
-    if match:
-        return float(match.group(1))
+    # Ignore the Hub owner prefix (e.g., "7B-lab/Qwen2.5-0.5B" -> "Qwen2.5-0.5B").
+    repo_name = model_name.rsplit("/", 1)[-1]
+    if not MOE_TOKEN_RE.search(repo_name):
+        match = MODEL_SIZE_RE.search(repo_name)
+        if match:
+            return float(match.group(1))
 
     print(
         f"⚠️  Warning: could not determine model size from '{model_name}'; "
