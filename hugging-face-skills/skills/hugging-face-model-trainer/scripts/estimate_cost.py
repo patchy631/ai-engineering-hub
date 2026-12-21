@@ -13,6 +13,8 @@ Example:
 """
 
 import argparse
+import re
+import sys
 
 # Hardware costs per hour (approximate)
 HARDWARE_COSTS = {
@@ -26,14 +28,9 @@ HARDWARE_COSTS = {
     "a100-large": 10.00,
 }
 
-# Model sizes in billions of parameters
-MODEL_SIZES = {
-    "0.5B": 0.5,
-    "1.5B": 1.5,
-    "3B": 3,
-    "7B": 7,
-    "13B": 13,
-}
+# Match standalone size tokens such as "0.5B", "7b", or "13b" without
+# matching substrings like "3B" inside "13B" or "7B" inside "8x7B".
+MODEL_SIZE_RE = re.compile(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)[bB](?![A-Za-z0-9])")
 
 def estimate_training_time(model_params, dataset_size, epochs, hardware):
     """Estimate training time in hours."""
@@ -72,18 +69,16 @@ def parse_args():
     return parser.parse_args()
 
 def extract_model_size(model_name):
-    """Extract model size from name or return parsed value."""
-    for size_str, size_val in MODEL_SIZES.items():
-        if size_str in model_name:
-            return size_val
-    
-    # Try to parse directly
-    try:
-        if "B" in model_name:
-            return float(model_name.replace("B", ""))
-    except:
-        pass
-    
+    """Extract model size in billions of parameters, or warn and default to 1.0."""
+    match = MODEL_SIZE_RE.search(model_name)
+    if match:
+        return float(match.group(1))
+
+    print(
+        f"⚠️  Warning: could not determine model size from '{model_name}'; "
+        "defaulting to 1.0B parameters. Verify the estimate before approving GPU spend.",
+        file=sys.stderr,
+    )
     return 1.0  # Default to 1B if can't determine
 
 def main():
