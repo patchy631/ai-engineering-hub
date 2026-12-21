@@ -13,6 +13,8 @@ Example:
 """
 
 import argparse
+import re
+import sys
 
 # Hardware costs per hour (approximate)
 HARDWARE_COSTS = {
@@ -26,14 +28,22 @@ HARDWARE_COSTS = {
     "a100-large": 10.00,
 }
 
-# Model sizes in billions of parameters
-MODEL_SIZES = {
-    "0.5B": 0.5,
-    "1.5B": 1.5,
-    "3B": 3,
-    "7B": 7,
-    "13B": 13,
-}
+# Match standalone size tokens such as "0.5B", "7b", or "13b" without
+# matching substrings like "3B" inside "13B" or "7B" inside "8x7B".
+MODEL_SIZE_RE = re.compile(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)[bB](?![A-Za-z0-9])")
+# Match underscore-decimal size tokens such as "Qwen-1_8B" or "stablelm-2-1_6b"
+# (not preceded by an underscore, to avoid version tokens like "llama_2_7b").
+UNDERSCORE_DECIMAL_RE = re.compile(
+    r"(?<![A-Za-z0-9._])(\d+_\d+)[bB](?![A-Za-z0-9])"
+)
+# Match ambiguous digit-underscore-digit-B forms (e.g., "llama_2_7b") so they
+# fail safe to None rather than returning the suffix ("7.0").
+AMBIGUOUS_UNDERSCORE_SIZE_RE = re.compile(r"(?<=\w)_\d+_\d+[bB](?![A-Za-z0-9])")
+# Match MoE markers such as active-parameter tokens ("A3B", "A22B") or expert
+# counts ("16E", "128E") as well as multiplier notation ("8x7B").
+MOE_TOKEN_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:\d+x\d+(?:\.\d+)?[bB]|[aA]\d+(?:\.\d+)?[bB]|\d+[eE])(?![A-Za-z0-9])"
+)
 
 def estimate_training_time(model_params, dataset_size, epochs, hardware):
     """Estimate training time in hours."""
@@ -72,25 +82,37 @@ def parse_args():
     return parser.parse_args()
 
 def extract_model_size(model_name):
-    """Extract model size from name or return parsed value."""
-    for size_str, size_val in MODEL_SIZES.items():
-        if size_str in model_name:
-            return size_val
-    
-    # Try to parse directly
-    try:
-        if "B" in model_name:
-            return float(model_name.replace("B", ""))
-    except:
-        pass
-    
-    return 1.0  # Default to 1B if can't determine
+    """Extract model size in billions of parameters, or return None if unrecognized."""
+    # Ignore the Hub owner prefix (e.g., "7B-lab/Qwen2.5-0.5B" -> "Qwen2.5-0.5B").
+    repo_name = model_name.rsplit("/", 1)[-1]
+    if not MOE_TOKEN_RE.search(repo_name) and not AMBIGUOUS_UNDERSCORE_SIZE_RE.search(
+        repo_name
+    ):
+        underscore_match = UNDERSCORE_DECIMAL_RE.search(repo_name)
+        if underscore_match:
+            return float(underscore_match.group(1).replace("_", "."))
+        match = MODEL_SIZE_RE.search(repo_name)
+        if match:
+            return float(match.group(1))
+
+    print(
+        f"⚠️  Warning: could not determine model size from '{model_name}'; "
+        "automated cost and duration estimate unavailable.",
+        file=sys.stderr,
+    )
+    return None
 
 def main():
     args = parse_args()
     
     # Extract model parameters
     model_params = extract_model_size(args.model)
+    if model_params is None:
+        print(f"📊 Model: {args.model} (unknown size)")
+        print("Automated cost and duration estimate is unavailable for this model.")
+        print("Verify model size and current Hugging Face Jobs pricing before approving GPU spend.")
+        return
+
     print(f"📊 Model: {args.model} (~{model_params}B parameters)")
     
     # Estimate dataset size (would need to load to get real size)
@@ -102,7 +124,14 @@ def main():
             "trl-lib/Capybara": 16000,
             "Anthropic/hh-rlhf": 160000,
         }
-        dataset_size = dataset_sizes.get(args.dataset, 10000)
+        dataset_size = dataset_sizes.get(args.dataset)
+        if dataset_size is None:
+            dataset_size = 10000
+            print(
+                f"⚠️  Warning: dataset size for '{args.dataset}' is unknown; "
+                "defaulting to 10000 examples. Pass --dataset-size before approving GPU spend.",
+                file=sys.stderr,
+            )
     
     print(f"📦 Dataset: {args.dataset} (~{dataset_size} examples)")
     print(f"🔄 Epochs: {args.epochs}")
