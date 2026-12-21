@@ -97,7 +97,14 @@ def main():
             "trl-lib/Capybara": 16000,
             "Anthropic/hh-rlhf": 160000,
         }
-        dataset_size = dataset_sizes.get(args.dataset, 10000)
+        dataset_size = dataset_sizes.get(args.dataset)
+        if dataset_size is None:
+            dataset_size = 10000
+            print(
+                f"⚠️  Warning: dataset size for '{args.dataset}' is unknown; "
+                "defaulting to 10000 examples. Pass --dataset-size before approving GPU spend.",
+                file=sys.stderr,
+            )
     
     print(f"📦 Dataset: {args.dataset} (~{dataset_size} examples)")
     print(f"🔄 Epochs: {args.epochs}")
