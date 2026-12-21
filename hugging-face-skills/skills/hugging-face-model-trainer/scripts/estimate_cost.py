@@ -31,6 +31,14 @@ HARDWARE_COSTS = {
 # Match standalone size tokens such as "0.5B", "7b", or "13b" without
 # matching substrings like "3B" inside "13B" or "7B" inside "8x7B".
 MODEL_SIZE_RE = re.compile(r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)[bB](?![A-Za-z0-9])")
+# Match underscore-decimal size tokens such as "Qwen-1_8B" or "stablelm-2-1_6b"
+# (not preceded by an underscore, to avoid version tokens like "llama_2_7b").
+UNDERSCORE_DECIMAL_RE = re.compile(
+    r"(?<![A-Za-z0-9._])(\d+_\d+)[bB](?![A-Za-z0-9])"
+)
+# Match ambiguous digit-underscore-digit-B forms (e.g., "llama_2_7b") so they
+# fail safe to None rather than returning the suffix ("7.0").
+AMBIGUOUS_UNDERSCORE_SIZE_RE = re.compile(r"(?<=\w)_\d+_\d+[bB](?![A-Za-z0-9])")
 # Match MoE markers such as active-parameter tokens ("A3B", "A22B") or expert
 # counts ("16E", "128E") as well as multiplier notation ("8x7B").
 MOE_TOKEN_RE = re.compile(
@@ -77,7 +85,12 @@ def extract_model_size(model_name):
     """Extract model size in billions of parameters, or return None if unrecognized."""
     # Ignore the Hub owner prefix (e.g., "7B-lab/Qwen2.5-0.5B" -> "Qwen2.5-0.5B").
     repo_name = model_name.rsplit("/", 1)[-1]
-    if not MOE_TOKEN_RE.search(repo_name):
+    if not MOE_TOKEN_RE.search(repo_name) and not AMBIGUOUS_UNDERSCORE_SIZE_RE.search(
+        repo_name
+    ):
+        underscore_match = UNDERSCORE_DECIMAL_RE.search(repo_name)
+        if underscore_match:
+            return float(underscore_match.group(1).replace("_", "."))
         match = MODEL_SIZE_RE.search(repo_name)
         if match:
             return float(match.group(1))
