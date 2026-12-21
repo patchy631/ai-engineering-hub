@@ -40,7 +40,7 @@ Use this skill when users want to:
 
 When assisting with training jobs:
 
-1. **ALWAYS use `hf_jobs()` MCP tool** - Submit jobs using `hf_jobs("uv", {...})`, NOT bash `trl-jobs` commands. The `script` parameter accepts Python code directly. Do NOT save to local files unless the user explicitly requests it. Pass the script content as a string to `hf_jobs()`. If user asks to "train a model", "fine-tune", or similar requests, you MUST create the training script AND submit the job immediately using `hf_jobs()`.
+1. **ALWAYS use `hf_jobs()` MCP tool** - Submit jobs using `hf_jobs("uv", {...})`, NOT bash `trl-jobs` commands. The `script` parameter accepts Python code directly. Do NOT save to local files unless the user explicitly requests it. Pass the script content as a string to `hf_jobs()`. If user asks to "train a model", "fine-tune", or similar requests, prepare the training script, preview the job scope (hardware/GPU tier, estimated runtime and cost, timeout, dataset, and Hub output/overwrite settings), and **obtain explicit user approval before submitting the job** via `hf_jobs()`.
 
 2. **Always include Trackio** - Every training script should include Trackio for real-time monitoring. Use example scripts in `scripts/` as templates.
 
@@ -85,9 +85,10 @@ Before starting any training job, verify:
 
 **When user requests training:**
 1. **Create the training script** with Trackio included (use `scripts/train_sft_example.py` as template)
-2. **Submit immediately** using `hf_jobs()` MCP tool with script content inline - don't save to file unless user requests
-3. **Report submission** with job ID, monitoring URL, and estimated time
-4. **Wait for user** to request status checks - don't poll automatically
+2. **Preview and confirm before submitting** - Present the planned job configuration (GPU/hardware flavor, estimated cost and duration, timeout, dataset, `hub_model_id` / any overwrite behavior, and required secrets) and wait for explicit user approval. Training jobs run on paid GPU infrastructure and misconfigured runs can incur unintended charges or lose results.
+3. **Submit after explicit approval** using `hf_jobs()` MCP tool with script content inline - don't save to file unless user requests
+4. **Report submission** with job ID, monitoring URL, and estimated time
+5. **Wait for user** to request status checks - don't poll automatically
 
 ### Ground Rules
 - **Jobs run in background** - Submission returns immediately; training continues independently
