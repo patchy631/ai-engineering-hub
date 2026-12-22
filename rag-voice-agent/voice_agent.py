@@ -21,12 +21,13 @@ from llama_index.core import (
     Settings
 )
 from llama_index.core.chat_engine.types import ChatMode
+from llama_index.core.constants import DEFAULT_CONTEXT_WINDOW
 from llama_index.embeddings.huggingface import HuggingFaceEmbedding
 
 load_dotenv()
 
 embed_model = HuggingFaceEmbedding(model_name="BAAI/bge-small-en-v1.5")
-llm=Ollama(model="gemma3", request_timeout=120.0)
+llm = Ollama(model="gemma3", request_timeout=120.0, context_window=DEFAULT_CONTEXT_WINDOW)
 Settings.llm = llm
 Settings.embed_model = embed_model
 
